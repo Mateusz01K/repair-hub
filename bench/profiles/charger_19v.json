@@ -1,0 +1,11 @@
+{
+  "name": "charger_19v",
+  "kind": "power_supply",
+  "nominal_voltage_v": 19.5,
+  "voltage_tolerance_percent": 5,
+  "max_ripple_mv": 200,
+  "load_current_a": 2.0,
+  "max_current_a": 3.5,
+  "duration_s": 10,
+  "sample_interval_ms": 100
+}

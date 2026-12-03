@@ -1,0 +1,9 @@
+{
+  "name": "cell_18650",
+  "kind": "battery",
+  "nominal_voltage_v": 3.7,
+  "cutoff_voltage_v": 3.0,
+  "min_capacity_mah": 2500,
+  "load_current_a": 1.0,
+  "max_current_a": 2.0
+}

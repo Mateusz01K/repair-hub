@@ -1,0 +1,11 @@
+{
+  "name": "usb_5v",
+  "kind": "power_supply",
+  "nominal_voltage_v": 5.0,
+  "voltage_tolerance_percent": 5,
+  "max_ripple_mv": 100,
+  "load_current_a": 1.0,
+  "max_current_a": 2.4,
+  "duration_s": 10,
+  "sample_interval_ms": 100
+}

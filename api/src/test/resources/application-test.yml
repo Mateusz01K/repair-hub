@@ -1,0 +1,4 @@
+repairhub:
+  security:
+    jwt-secret: test-secret-test-secret-test-secret-123
+    machine-api-key: test-machine-key

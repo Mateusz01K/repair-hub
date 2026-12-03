@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Repair report ' + ${order.number}">Repair report</title>
+    <style>
+        :root { --ink: #1d2430; --muted: #5d6778; --line: #d9dee7; --accent: #1f6feb; }
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); margin: 0; padding: 32px;
+               font-size: 13px; line-height: 1.45; max-width: 900px; margin-inline: auto; }
+        header { display: flex; justify-content: space-between; align-items: flex-start;
+                 border-bottom: 3px solid var(--accent); padding-bottom: 12px; margin-bottom: 20px; }
+        h1 { font-size: 22px; margin: 0 0 4px; }
+        h2 { font-size: 15px; margin: 24px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+        .muted { color: var(--muted); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px; }
+        .box { border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; }
+        .box dt { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+        .box dd { margin: 0 0 6px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+        td.num, th.num { text-align: right; white-space: nowrap; }
+        .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .PASS { background: #dcfce7; color: #166534; } .WARN { background: #fef3c7; color: #92400e; }
+        .FAIL { background: #fee2e2; color: #991b1b; } .status { background: #e0ecff; color: #1e3a8a; }
+        .pre { white-space: pre-wrap; }
+        .totals { margin-top: 8px; text-align: right; font-size: 14px; }
+        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 48px; }
+        .signatures div { border-top: 1px solid var(--ink); padding-top: 4px; text-align: center; color: var(--muted); }
+        .print { position: fixed; right: 24px; top: 24px; padding: 8px 14px; border: 0; border-radius: 6px;
+                 background: var(--accent); color: #fff; cursor: pointer; font-size: 13px; }
+        @media print { .print { display: none; } body { padding: 0; } }
+    </style>
+</head>
+<body>
+<button class="print" onclick="window.print()">Print / Save as PDF</button>
+
+<header>
+    <div>
+        <h1>Repair report <span th:text="${order.number}">WO-2026-0001</span></h1>
+        <div th:text="${order.title}">Title</div>
+        <div class="muted">
+            <span th:text="${order.kind}">REPAIR</span> ·
+            priority <span th:text="${order.priority}">NORMAL</span> ·
+            <span class="badge status" th:text="${order.status}">NEW</span>
+        </div>
+    </div>
+    <div class="muted" style="text-align:right">
+        <strong style="color:var(--ink)">RepairHub workshop</strong><br>
+        Generated <span th:text="${#temporals.format(generatedAt, 'yyyy-MM-dd HH:mm')}">date</span><br>
+        Received <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd')}">date</span>
+        <span th:if="${order.dueDate != null}"> · due <span th:text="${order.dueDate}">date</span></span>
+    </div>
+</header>
+
+<div class="grid">
+    <dl class="box">
+        <dt>Customer</dt>
+        <dd th:text="${order.customer.fullName}">Name</dd>
+        <dt th:if="${order.customer.companyName != null}">Company</dt>
+        <dd th:if="${order.customer.companyName != null}" th:text="${order.customer.companyName}">Company</dd>
+        <dt>Contact</dt>
+        <dd>
+            <span th:text="${order.customer.email} ?: '-'">email</span> ·
+            <span th:text="${order.customer.phone} ?: '-'">phone</span>
+        </dd>
+    </dl>
+    <dl class="box">
+        <dt>Device</dt>
+        <dd th:text="${order.device != null} ? ${order.device.label} : 'No device (custom build / software)'">Device</dd>
+        <th:block th:if="${order.device != null}">
+            <dt>Type · serial number</dt>
+            <dd><span th:text="${order.device.type}">LAPTOP</span> ·
+                <span th:text="${order.device.serialNumber} ?: '-'">SN</span></dd>
+        </th:block>
+        <dt>Team</dt>
+        <dd>
+            <span th:if="${#lists.isEmpty(order.team)}">-</span>
+            <span th:each="m, it : ${order.team}"><span th:text="${m.fullName}">Name</span>
+                (<span th:text="${m.roleInOrder}">role</span>)<span th:unless="${it.last}">, </span></span>
+        </dd>
+    </dl>
+</div>
+
+<h2>Reported problem</h2>
+<p class="pre" th:text="${order.problemDescription}">Problem</p>
+
+<h2>Diagnostics</h2>
+<p class="muted" th:if="${#lists.isEmpty(diagnostics)}">No diagnostic reports.</p>
+<table th:unless="${#lists.isEmpty(diagnostics)}">
+    <tr><th>Date</th><th>Source</th><th>Result</th><th>Summary</th></tr>
+    <tr th:each="d : ${diagnostics}">
+        <td th:text="${#temporals.format(d.createdAt, 'yyyy-MM-dd HH:mm')}">date</td>
+        <td th:text="${d.source}">PC_AGENT</td>
+        <td><span class="badge" th:classappend="${d.overallResult}" th:text="${d.overallResult}">PASS</span></td>
+        <td class="pre" th:text="${d.summary}">summary</td>
+    </tr>
+</table>
+
+<h2>Work performed</h2>
+<p class="muted" th:if="${#lists.isEmpty(workLog)}">No work logged yet.</p>
+<table th:unless="${#lists.isEmpty(workLog)}">
+    <tr><th>Date</th><th>Technician</th><th>Description</th><th class="num">Time</th></tr>
+    <tr th:each="w : ${workLog}">
+        <td th:text="${#temporals.format(w.createdAt, 'yyyy-MM-dd')}">date</td>
+        <td th:text="${w.technician.fullName}">name</td>
+        <td class="pre" th:text="${w.description}">description</td>
+        <td class="num" th:text="${w.minutesSpent} + ' min'">60 min</td>
+    </tr>
+</table>
+<div class="totals" th:unless="${#lists.isEmpty(workLog)}">
+    Total labour: <strong th:text="${#numbers.formatDecimal(order.totalMinutes / 60.0, 1, 1)} + ' h'">1.0 h</strong>
+</div>
+
+<h2>Parts used</h2>
+<p class="muted" th:if="${#lists.isEmpty(parts)}">No parts used.</p>
+<table th:unless="${#lists.isEmpty(parts)}">
+    <tr><th>SKU</th><th>Part</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Total</th></tr>
+    <tr th:each="p : ${parts}">
+        <td th:text="${p.sku}">SKU</td>
+        <td th:text="${p.name}">name</td>
+        <td class="num" th:text="${p.quantity}">1</td>
+        <td class="num" th:text="${#numbers.formatDecimal(p.unitPrice, 1, 2)} + ' PLN'">0.00</td>
+        <td class="num" th:text="${#numbers.formatDecimal(p.totalPrice, 1, 2)} + ' PLN'">0.00</td>
+    </tr>
+</table>
+<div class="totals" th:unless="${#lists.isEmpty(parts)}">
+    Parts total: <strong th:text="${#numbers.formatDecimal(order.partsCost, 1, 2)} + ' PLN'">0.00</strong>
+</div>
+
+<h2>Problems found during the work</h2>
+<p class="muted" th:if="${#lists.isEmpty(issues)}">None.</p>
+<table th:unless="${#lists.isEmpty(issues)}">
+    <tr><th>Problem</th><th>Proposed solution</th><th>Status</th></tr>
+    <tr th:each="i : ${issues}">
+        <td class="pre" th:text="${i.description}">problem</td>
+        <td class="pre" th:text="${i.proposedSolution} ?: '-'">solution</td>
+        <td>
+            <span th:text="${i.status}">OPEN</span>
+            <div class="muted pre" th:if="${i.resolutionNote != null}" th:text="${i.resolutionNote}">note</div>
+        </td>
+    </tr>
+</table>
+
+<h2>Status history</h2>
+<table>
+    <tr><th>Date</th><th>Change</th><th>By</th><th>Comment</th></tr>
+    <tr th:each="h : ${history}">
+        <td th:text="${#temporals.format(h.changedAt, 'yyyy-MM-dd HH:mm')}">date</td>
+        <td><span th:text="${h.fromStatus} ?: 'created'">from</span> → <span th:text="${h.toStatus}">to</span></td>
+        <td th:text="${h.changedBy != null} ? ${h.changedBy.fullName} : '-'">name</td>
+        <td th:text="${h.comment} ?: ''">comment</td>
+    </tr>
+</table>
+
+<h2>Costs</h2>
+<table>
+    <tr><td>Estimated cost</td>
+        <td class="num" th:text="${order.estimatedCost != null} ? ${#numbers.formatDecimal(order.estimatedCost, 1, 2)} + ' PLN' : '-'">-</td></tr>
+    <tr><td><strong>Final cost</strong></td>
+        <td class="num"><strong th:text="${order.finalCost != null} ? ${#numbers.formatDecimal(order.finalCost, 1, 2)} + ' PLN' : 'not set yet'">-</strong></td></tr>
+</table>
+
+<div class="signatures">
+    <div>Technician</div>
+    <div>Customer — device received</div>
+</div>
+</body>
+</html>

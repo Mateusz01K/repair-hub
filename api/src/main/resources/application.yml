@@ -1,0 +1,38 @@
+server:
+  port: 8280
+  error:
+    include-message: always
+
+spring:
+  application:
+    name: repairhub-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5480/repairhub}
+    username: ${DB_USER:repairhub}
+    password: ${DB_PASSWORD:repairhub}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+repairhub:
+  security:
+    jwt-secret: ${JWT_SECRET:change-me-to-a-long-random-secret-of-32-chars-min}
+    token-lifetime: 8h
+    machine-api-key: ${MACHINE_API_KEY:dev-machine-key}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
