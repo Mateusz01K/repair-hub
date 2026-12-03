@@ -24,6 +24,8 @@ target_link_libraries(bench-sim PRIVATE bench_core)
 option(BENCH_BUILD_TESTS "Build unit tests" ON)
 if(BENCH_BUILD_TESTS)
   include(FetchContent)
+  # doctest 2.4.11 declares cmake_minimum_required(3.0), which CMake 4 rejects without this
+  set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
   FetchContent_Declare(doctest
     URL https://github.com/doctest/doctest/archive/refs/tags/v2.4.11.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE)

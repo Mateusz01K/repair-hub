@@ -13,8 +13,8 @@ jobs:
       run:
         working-directory: api
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -28,8 +28,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -42,17 +42,17 @@ jobs:
   agent:
     name: Python agent (${{ matrix.python }})
     runs-on: ubuntu-latest
+    # official images, because setup-python no longer ships 3.9 for the newest runner
+    container: python:${{ matrix.python }}-slim
     strategy:
+      fail-fast: false
       matrix:
-        python: ['3.9', '3.12']
+        python: ['3.9', '3.13']
     defaults:
       run:
         working-directory: agent
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - uses: actions/checkout@v5
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -q
 
@@ -63,7 +63,7 @@ jobs:
       run:
         working-directory: bench
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build -j 4
       - run: ctest --test-dir build --output-on-failure
@@ -74,5 +74,5 @@ jobs:
     name: Docker images
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker compose build
